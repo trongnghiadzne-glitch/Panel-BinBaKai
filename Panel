@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>BinBaKai Panel</title>
+    <style>
+        /* Cấu hình chung */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0b0b0e;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 15px;
+        }
+
+        /* Tiêu đề trang web */
+        .header {
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #8e8e93;
+            margin-top: 4px;
+        }
+
+        /* Bảng điều khiển chính */
+        .panel {
+            width: 100%;
+            max-width: 380px;
+            background-color: #1c1c1e;
+            border-radius: 18px;
+            padding: 8px 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #2c2c2e;
+        }
+
+        /* Từng hàng tính năng */
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 4px;
+            border-bottom: 1px solid #2c2c2e;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .item-icon {
+            font-size: 18px;
+        }
+
+        .item-title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        /* Thiết kế nút bật/tắt (Toggle Switch) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #3a3a3c;
+            transition: .3s;
+            border-radius: 30px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #34c759;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Thông báo Popup (Toast) */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(44, 44, 46, 0.95);
+            color: #ffffff;
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 500;
+            display: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            border: 1px solid #3a3a3c;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>BINBAKAI PANEL</h1>
+        <p>BY BinBaKai</p>
+    </div>
+
+    <div class="panel">
+        <div class="item">
+            <div class="item-info">
+                <span class="item-icon">🎯</span>
+                <span class="item-title">REG FILES</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" onchange="toggleFeature('REG FILES', this)">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="item">
+            <div class="item-info">
+                <span class="item-icon">🚀</span>
+                <span class="item-title">Fig Lag</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" onchange="toggleFeature('BOOST RAM', this)">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="item">
+            <div class="item-info">
+                <span class="item-icon">💀</span>
+                <span class="item-title">HEADLOCK</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" onchange="toggleFeature('HEADLOCK', this)">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="item">
+            <div class="item-info">
+                <span class="item-icon">⚙️</span>
+                <span class="item-title">FIX RUNG</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" onchange="toggleFeature('FIX RUNG', this)">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Hàm xử lý khi bật/tắt công tắc
+        function toggleFeature(name, element) {
+            const toast = document.getElementById('toast');
+            if (element.checked) {
+                toast.innerText = `Đã bật ${name}`;
+            } else {
+                toast.innerText = `Đã tắt ${name}`;
+            }
+            
+            // Hiển thị thông báo trong 1.5 giây
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
